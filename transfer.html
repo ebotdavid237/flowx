@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FlowX - Transfer Money</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="transfer.css">
+    <script src="theme.js" defer></script>
+
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Flow<span>X</span></div>
+    <a href="dashboard.php" class="home-link">← Dashboard</a>
+</nav>
+
+<section class="transfer-section">
+
+    <div class="transfer-wrapper">
+        <!-- Progress indicator -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="transfer-card">
+            <div class="card-header">
+                <div class="header-icon">💸</div>
+                <h1>Send Money</h1>
+                <p class="subtitle">Fast, secure transfers between MTN & Orange Money</p>
+            </div>
+
+            <div id="messageDiv" class="message-container" style="display:none;"></div>
+
+            <form id="transferForm">
+
+            <div class="networks-section">
+                <div class="form-group">
+                    <label for="fromNetwork">From</label>
+                    <div class="network-select-wrap">
+                        <select id="fromNetwork" name="fromNetwork" required>
+                            <option value="">Select Network</option>
+                            <option value="MTN">🟡 MTN Mobile Money</option>
+                            <option value="Orange">🟠 Orange Money</option>
+                        </select>
+                        <div class="select-icon">▼</div>
+                    </div>
+                </div>
+
+                <button type="button" class="swap-btn" onclick="swapNetworks()" title="Swap networks">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <polyline points="19 12 12 19 5 12"></polyline>
+                    </svg>
+                </button>
+
+                <div class="form-group">
+                    <label for="toNetwork">To</label>
+                    <div class="network-select-wrap">
+                        <select id="toNetwork" name="toNetwork" required>
+                            <option value="">Select Network</option>
+                            <option value="Orange">🟠 Orange Money</option>
+                            <option value="MTN">🟡 MTN Mobile Money</option>
+                        </select>
+                        <div class="select-icon">▼</div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="details-section">
+                <h3 class="section-title">Your Details</h3>
+                <div class="form-group">
+                    <label for="senderNumber">Your Phone Number</label>
+                    <input type="tel" id="senderNumber" name="senderNumber" placeholder="67 XX XX XX XX" required>
+                    <span class="field-hint">Your mobile money account number</span>
+                </div>
+            </div>
+
+            <div class="recipient-section">
+                <h3 class="section-title">Recipient Details</h3>
+                <div class="form-group">
+                    <label for="recipientNumber">Phone Number</label>
+                    <input type="tel" id="recipientNumber" name="recipientNumber" placeholder="69 XX XX XX XX" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="recipientName">Full Name</label>
+                    <input type="text" id="recipientName" name="recipientName" placeholder="Enter recipient's name" required>
+                </div>
+            </div>
+
+            <div class="amount-section">
+                <h3 class="section-title">Amount</h3>
+                <div class="form-group">
+                    <label for="amount">Transfer Amount</label>
+                    <div class="amount-input-wrap">
+                        <span class="currency">FCFA</span>
+                        <input type="number" id="amount" name="amount" placeholder="0" min="100" step="100" required>
+                    </div>
+                    <span class="field-hint">Minimum 100 FCFA</span>
+                </div>
+            </div>
+
+            <div class="summary-section">
+                <h3 class="section-title">Transaction Summary</h3>
+                <div class="summary-card">
+                    <div class="summary-row">
+                        <span class="summary-label">Transfer Amount</span>
+                        <span class="summary-value" id="amountDisplay">0 FCFA</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Transaction Fee</span>
+                        <span class="summary-value" id="feeDisplay">100 FCFA</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row total-row">
+                        <span class="summary-label-total">You Will Transfer</span>
+                        <span class="summary-value-total" id="totalDisplay">100 FCFA</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <span>Confirm Transfer</span>
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="5 12 10 17 19 8"></polyline>
+                </svg>
+            </button>
+
+            <p class="disclaimer">✓ Your transfers are secure and encrypted</p>
+
+        </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script src="transfer.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    updateProgressBar();
+    setupFormListeners();
+});
+
+function updateProgressBar() {
+    const formInputs = document.querySelectorAll('#transferForm input[required], #transferForm select[required]');
+    let filledCount = 0;
+    
+    formInputs.forEach(input => {
+        if (input.value.trim()) filledCount++;
+    });
+    
+    const percentage = (filledCount / formInputs.length) * 100;
+    document.getElementById('progressFill').style.width = percentage + '%';
+}
+
+function setupFormListeners() {
+    const inputs = document.querySelectorAll('#transferForm input, #transferForm select');
+    inputs.forEach(input => {
+        input.addEventListener('change', updateProgressBar);
+        input.addEventListener('input', updateProgressBar);
+    });
+}
+
+function swapNetworks() {
+    const btn = document.querySelector('.swap-btn');
+    btn.style.animation = 'spin 0.4s ease';
+    
+    const fromNetwork = document.getElementById('fromNetwork').value;
+    const toNetwork = document.getElementById('toNetwork').value;
+    
+    document.getElementById('fromNetwork').value = toNetwork;
+    document.getElementById('toNetwork').value = fromNetwork;
+    
+    setTimeout(() => {
+        btn.style.animation = '';
+    }, 400);
+}
+
+// Update summary when amount changes
+document.getElementById('amount').addEventListener('input', function() {
+    const amount = parseFloat(this.value) || 0;
+    const fee = 100;
+    const total = amount + fee;
+    
+    document.getElementById('amountDisplay').textContent = amount.toLocaleString() + ' FCFA';
+    document.getElementById('feeDisplay').textContent = fee + ' FCFA';
+    document.getElementById('totalDisplay').textContent = total.toLocaleString() + ' FCFA';
+});
+
+// Handle transfer form submission
+document.getElementById('transferForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const messageDiv = document.getElementById('messageDiv');
+    
+    // Get form data
+    const formData = new FormData();
+    formData.append('action', 'transfer');
+    formData.append('sender_network', document.getElementById('fromNetwork').value);
+    formData.append('receiver_network', document.getElementById('toNetwork').value);
+    formData.append('amount', parseFloat(document.getElementById('amount').value));
+    formData.append('recipient_phone', document.getElementById('recipientNumber').value);
+    formData.append('recipient_name', document.getElementById('recipientName').value);
+    
+    // Store transaction page for retry
+    sessionStorage.setItem('transactionPage', 'transfer.html');
+    
+    // Send to PHP backend
+    fetch('transfers.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            messageDiv.style.display = 'block';
+            messageDiv.style.background = '#d4edda';
+            messageDiv.style.color = '#155724';
+            messageDiv.style.border = '1px solid #c3e6cb';
+            messageDiv.innerHTML = '<strong>✓ Success!</strong> Transfer reference: ' + data.reference + '<br>Amount: ' + data.amount + ' FCFA to ' + data.recipient;
+            
+            // Reset form
+            document.getElementById('transferForm').reset();
+            document.getElementById('amountDisplay').textContent = '0 FCFA';
+            document.getElementById('totalDisplay').textContent = '100 FCFA';
+        } else {
+            showTransferError(data);
+        }
+    })
+    .catch(error => {
+        showTransferError({
+            success: false,
+            message: 'Connection error. Please ensure you are logged in.',
+            code: 'CONNECTION_ERROR'
+        });
+    });
+});
+
+function showTransferError(errorData) {
+    const messageDiv = document.getElementById('messageDiv');
+    messageDiv.style.display = 'block';
+    messageDiv.style.background = '#f8d7da';
+    messageDiv.style.color = '#721c24';
+    messageDiv.style.border = '1px solid #f5c6cb';
+    messageDiv.textContent = errorData.message || 'The transfer could not be processed.';
+}
+</script>
+
+</body>
+</html>

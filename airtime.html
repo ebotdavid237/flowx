@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowX Airtime</title>
+    <link rel="stylesheet" href="airtime.css">
+    <script src="theme.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Flow<span>X</span></div>
+    <a href="dashboard.php">← Dashboard</a>
+</nav>
+
+<div class="page">
+
+<h1>Buy Airtime</h1>
+
+<p>Recharge instantly.</p>
+
+<div id="messageDiv" style="display:none; padding: 12px; border-radius: 5px; margin-bottom: 20px; text-align: center;"></div>
+
+<form id="airtimeForm">
+
+<div class="form-group">
+<label for="network">Network</label>
+
+<select id="network" name="network" required>
+<option value="">Select Network</option>
+<option value="MTN">MTN</option>
+<option value="Orange">Orange</option>
+<option value="Camtel">Camtel</option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="phoneNumber">Phone Number</label>
+<input type="tel" id="phoneNumber" name="phone_number" placeholder="67XXXXXXXX" required>
+</div>
+
+<div class="form-group">
+<label for="amount">Amount</label>
+<select id="amount" name="amount" required>
+<option value="">Select Amount</option>
+<option value="500">500 FCFA</option>
+<option value="1000">1,000 FCFA</option>
+<option value="2000">2,000 FCFA</option>
+<option value="5000">5,000 FCFA</option>
+<option value="10000">10,000 FCFA</option>
+</select>
+</div>
+
+<button type="submit" class="btn">
+Buy Airtime
+</button>
+
+</form>
+
+<!-- Error Modal -->
+<div id="errorModal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 15px; max-width: 500px; width: 90%; overflow: hidden; animation: slideUp 0.4s ease-out;">
+        <div style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); padding: 25px; text-align: center; color: white;">
+            <span style="font-size: 50px; display: block; margin-bottom: 10px;">⚠️</span>
+            <h2 style="margin: 0; font-size: 22px;">Purchase Failed</h2>
+        </div>
+        <div style="padding: 25px;">
+            <div id="errorContent"></div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button onclick="closeErrorModal()" style="flex: 1; padding: 10px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Try Again</button>
+                <a href="dashboard.php" style="flex: 1; padding: 10px; background: #f0f0f0; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; text-align: center; text-decoration: none;">Go to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+document.getElementById('airtimeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const messageDiv = document.getElementById('messageDiv');
+    
+    const formData = new FormData();
+    formData.append('action', 'purchase');
+    formData.append('network', document.getElementById('network').value);
+    formData.append('phone_number', document.getElementById('phoneNumber').value);
+    formData.append('amount', document.getElementById('amount').value);
+    
+    sessionStorage.setItem('transactionPage', 'airtime.html');
+    
+    fetch('airtime.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            messageDiv.style.display = 'block';
+            messageDiv.style.background = '#d4edda';
+            messageDiv.style.color = '#155724';
+            messageDiv.style.border = '1px solid #c3e6cb';
+            messageDiv.innerHTML = '<strong>✓ Success!</strong> Airtime purchased!<br>Reference: ' + data.reference + '<br>Amount: ' + data.amount + ' on ' + data.network;
+            
+            document.getElementById('airtimeForm').reset();
+        } else {
+            showErrorModal(data);
+        }
+    })
+    .catch(error => {
+        showErrorModal({
+            success: false,
+            message: 'Connection error. Please ensure you are logged in.',
+            code: 'CONNECTION_ERROR'
+        });
+    });
+});
+
+function showErrorModal(errorData) {
+    const errorModal = document.getElementById('errorModal');
+    const errorContent = document.getElementById('errorContent');
+    
+    const errorCode = errorData.code || 'AIRTIME_ERROR';
+    const errorRef = errorData.reference || 'AIR-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    
+    let detailsHTML = `
+        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #e74c3c;">
+            <p style="margin: 0; font-size: 12px; color: #666; font-weight: 600; text-transform: uppercase;">Error Reference</p>
+            <p style="margin: 5px 0 0 0; font-family: monospace; font-weight: bold; color: #333;">${errorRef}</p>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <h4 style="margin: 0 0 8px 0; color: #333; font-size: 16px;">What Happened?</h4>
+            <p style="margin: 0; color: #666; font-size: 14px; line-height: 1.5;">${errorData.message || 'Your airtime purchase could not be processed.'}</p>
+        </div>
+    `;
+    
+    if (errorData.details) {
+        detailsHTML += `
+            <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px;">
+                <p style="margin: 0 0 10px 0; font-weight: 600; color: #666;">Purchase Details:</p>
+        `;
+        
+        for (const [key, value] of Object.entries(errorData.details)) {
+            detailsHTML += `
+                <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e0e0e0;">
+                    <span style="color: #666; font-weight: 600;">${key}:</span>
+                    <span style="color: #333;">${value}</span>
+                </div>
+            `;
+        }
+        detailsHTML += `</div>`;
+    }
+    
+    detailsHTML += `
+        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+            <p style="margin: 0; font-size: 12px; color: #856404; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">What You Can Do</p>
+            <ul style="margin: 0; padding-left: 20px; color: #856404; font-size: 13px;">
+                <li>Check your account balance</li>
+                <li>Verify the phone number</li>
+                <li>Try the purchase again</li>
+                <li>Contact support if problem persists</li>
+            </ul>
+        </div>
+    `;
+    
+    errorContent.innerHTML = detailsHTML;
+    errorModal.style.display = 'flex';
+}
+
+function closeErrorModal() {
+    document.getElementById('errorModal').style.display = 'none';
+}
+</script>
+
+</body>
+</html>

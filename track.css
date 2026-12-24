@@ -1,0 +1,66 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#fafafa;
+}
+
+nav{
+    background:white;
+    padding:20px 8%;
+    display:flex;
+    justify-content:space-between;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:700;
+}
+
+.logo span{
+    color:#0ea5e9;
+}
+
+.container{
+    max-width:650px;
+    margin:60px auto;
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+input{
+    width:100%;
+    height:55px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:15px;
+    margin:20px 0;
+}
+
+button{
+    width:100%;
+    height:55px;
+    background:#0ea5e9;
+    border:none;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0ea5e9;
+}
+
+.status-card{
+    margin-top:30px;
+    background:#f8fafc;
+    padding:25px;
+    border-radius:15px;
+}

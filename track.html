@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Transaction</title>
+    <link rel="stylesheet" href="track.css">
+    <script src="theme.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Flow<span>X</span></div>
+    <a href="dashboard.php">← Dashboard</a>
+</nav>
+
+<div class="page">
+
+<h1>Track Transaction</h1>
+
+<p>Enter your transaction reference.</p>
+
+<div class="form-group">
+
+<label>
+Reference Number
+</label>
+
+<input
+type="text"
+id="referenceNumber"
+placeholder="FX123456">
+
+</div>
+
+<button class="btn" id="checkStatusButton">
+Check Status
+</button>
+
+<div class="card">
+
+<h3>Status</h3>
+
+<br>
+
+<p id="statusMessage">Enter a reference number to check the current status.</p>
+
+</div>
+
+</div>
+
+<script>
+document.getElementById('checkStatusButton').addEventListener('click', function () {
+    const reference = document.getElementById('referenceNumber').value.trim();
+    const statusMessage = document.getElementById('statusMessage');
+    if (!reference) {
+        statusMessage.textContent = 'Enter a transaction reference.';
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('action', 'get_reference');
+    formData.append('reference', reference);
+    statusMessage.textContent = 'Checking status...';
+
+    fetch('transactions.php', { method: 'POST', body: formData })
+        .then(response => response.json())
+        .then(data => {
+            statusMessage.textContent = data.success
+                ? 'Status: ' + (data.data.status || 'Unknown')
+                : (data.message || 'Transaction not found.');
+        })
+        .catch(() => {
+            statusMessage.textContent = 'Unable to check the transaction right now.';
+        });
+});
+</script>
+
+</body>
+</html>

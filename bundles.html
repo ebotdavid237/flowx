@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <link rel="stylesheet" href="bundles.css">
+<script src="theme.js" defer></script>
+<title>FlowX Bundles</title>
+
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+<body>
+
+<nav>
+    <div class="logo">Flow<span>X</span></div>
+    <a href="dashboard.php" class="home-link">← Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <input
+        type="text"
+        class="search"
+        id="searchBundles"
+        placeholder="🔍 Search bundles...">
+
+    <div class="network-tabs" id="networkTabs">
+        <button class="active" data-network="all">All</button>
+        <button data-network="MTN">MTN</button>
+        <button data-network="Orange">Orange</button>
+    </div>
+
+    <div class="category-tabs" id="categoryTabs">
+        <button class="active" data-category="all">All</button>
+        <button data-category="good_deal">Good Deal</button>
+        <button data-category="month">Month</button>
+        <button data-category="week">Week</button>
+        <button data-category="day">Day</button>
+    </div>
+
+    <div id="messageDiv" style="display:none; padding: 12px; border-radius: 5px; margin-bottom: 20px; text-align: center;"></div>
+
+    <div class="bundles" id="bundlesList">
+        <p>Loading bundles...</p>
+    </div>
+
+</div>
+
+<!-- Error Modal -->
+<div id="errorModal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 15px; max-width: 500px; width: 90%; overflow: hidden; animation: slideUp 0.4s ease-out;">
+        <div style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); padding: 25px; text-align: center; color: white;">
+            <span style="font-size: 50px; display: block; margin-bottom: 10px;">⚠️</span>
+            <h2 style="margin: 0; font-size: 22px;">Purchase Failed</h2>
+        </div>
+        <div style="padding: 25px;">
+            <div id="errorContent"></div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button onclick="closeErrorModal()" style="flex: 1; padding: 10px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Try Again</button>
+                <a href="dashboard.php" style="flex: 1; padding: 10px; background: #f0f0f0; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; text-align: center; text-decoration: none;">Go to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for bundle purchase -->
+<div id="purchaseModal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 30px; border-radius: 10px; max-width: 400px; width: 90%;">
+        <h2>Purchase Bundle</h2>
+        <div id="bundleDetails"></div>
+        <form id="purchaseForm">
+            <div style="margin: 15px 0;">
+                <label for="purchasePhone">Phone Number:</label>
+                <input type="tel" id="purchasePhone" name="phone_number" placeholder="67XXXXXXXX" required style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+            <button type="submit" style="width: 100%; padding: 10px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Confirm Purchase</button>
+            <button type="button" onclick="closeModal()" style="width: 100%; padding: 10px; background: #ccc; color: black; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+let currentBundleId = null;
+let currentNetwork = 'all';
+let currentCategory = 'all';
+
+// Load bundles on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadBundles();
+    
+    // Network tab filters
+    document.querySelectorAll('.network-tabs button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.network-tabs button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentNetwork = this.dataset.network;
+            loadBundles();
+        });
+    });
+    
+    // Category tab filters
+    document.querySelectorAll('.category-tabs button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.category-tabs button').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentCategory = this.dataset.category;
+            loadBundles();
+        });
+    });
+    
+    // Search functionality
+    document.getElementById('searchBundles').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        document.querySelectorAll('.bundle-card').forEach(card => {
+            const text = card.textContent.toLowerCase();
+            card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+        });
+    });
+    
+    // Purchase form handler
+    document.getElementById('purchaseForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData();
+        formData.append('action', 'purchase');
+        formData.append('bundle_id', currentBundleId);
+        formData.append('phone_number', document.getElementById('purchasePhone').value);
+        
+        fetch('bundles_process.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            const messageDiv = document.getElementById('messageDiv');
+            messageDiv.style.display = 'block';
+            
+            if (data.success) {
+                messageDiv.style.background = '#d4edda';
+                messageDiv.style.color = '#155724';
+                messageDiv.style.border = '1px solid #c3e6cb';
+                messageDiv.innerHTML = '<strong>✓ Success!</strong> Bundle purchased!<br>Reference: ' + data.reference + '<br>' + data.bundle_name + ' on ' + data.network;
+                closeModal();
+            } else {
+                showErrorModal(data);
+            }
+        })
+        .catch(error => {
+            const messageDiv = document.getElementById('messageDiv');
+            messageDiv.style.display = 'block';
+            messageDiv.style.background = '#f8d7da';
+            messageDiv.style.color = '#721c24';
+            messageDiv.innerHTML = '<strong>Error!</strong> Please login first. <a href="login.php">Login</a>';
+        });
+    });
+});
+
+function loadBundles() {
+    const formData = new FormData();
+    formData.append('action', 'get_bundles');
+    if (currentNetwork !== 'all') {
+        formData.append('network', currentNetwork);
+    }
+    if (currentCategory !== 'all') {
+        formData.append('category', currentCategory);
+    }
+    
+    fetch('bundles_process.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        const bundlesList = document.getElementById('bundlesList');
+        
+        if (data.success && data.data.length > 0) {
+            bundlesList.innerHTML = data.data.map(bundle => `
+                <div class="bundle-card">
+                    <div class="logo ${escapeHtml(bundle.network.toLowerCase())}">
+                        ${escapeHtml(bundle.network.charAt(0))}
+                    </div>
+                    <div class="content">
+                        <small>${escapeHtml(bundle.network)} ${escapeHtml(bundle.category)}</small>
+                        <h3>${escapeHtml(bundle.bundle_name)}</h3>
+                        <p>${escapeHtml(bundle.data_volume)} - Valid: ${escapeHtml(bundle.validity)}</p>
+                    </div>
+                    <div class="price">
+                        ${escapeHtml(String(bundle.price))} Frs
+                    </div>
+                    <button class="bundle-buy-button" data-id="${escapeHtml(String(bundle.id))}" data-name="${escapeHtml(bundle.bundle_name)}" data-network="${escapeHtml(bundle.network)}" data-price="${escapeHtml(String(bundle.price))}" style="width: 100%; padding: 10px; margin-top: 10px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        Buy Now
+                    </button>
+                </div>
+            `).join('');
+            bundlesList.querySelectorAll('.bundle-buy-button').forEach(button => {
+                button.addEventListener('click', function () {
+                    openPurchaseModal(this.dataset.id, this.dataset.name, this.dataset.network, this.dataset.price);
+                });
+            });
+        } else {
+            bundlesList.innerHTML = '<p>No bundles available</p>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading bundles:', error);
+    });
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>'"]/g, function (character) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[character];
+    });
+}
+
+function openPurchaseModal(bundleId, bundleName, network, price) {
+    currentBundleId = bundleId;
+    document.getElementById('bundleDetails').innerHTML = `
+        <p><strong>${escapeHtml(bundleName)}</strong></p>
+        <p>Network: ${escapeHtml(network)}</p>
+        <p>Price: ${escapeHtml(price)} FCFA</p>
+    `;
+    document.getElementById('purchaseModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('purchaseModal').style.display = 'none';
+    document.getElementById('purchaseForm').reset();
+}
+
+function showErrorModal(errorData) {
+    const errorModal = document.getElementById('errorModal');
+    const errorContent = document.getElementById('errorContent');
+    
+    const errorCode = errorData.code || 'BUNDLE_ERROR';
+    const errorRef = errorData.reference || 'BND-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    
+    let detailsHTML = `
+        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #e74c3c;">
+            <p style="margin: 0; font-size: 12px; color: #666; font-weight: 600; text-transform: uppercase;">Error Reference</p>
+            <p style="margin: 5px 0 0 0; font-family: monospace; font-weight: bold; color: #333;">${errorRef}</p>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <h4 style="margin: 0 0 8px 0; color: #333; font-size: 16px;">What Happened?</h4>
+            <p style="margin: 0; color: #666; font-size: 14px; line-height: 1.5;">${errorData.message || 'Your bundle purchase could not be processed.'}</p>
+        </div>
+    `;
+    
+    if (errorData.details) {
+        detailsHTML += `
+            <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px;">
+                <p style="margin: 0 0 10px 0; font-weight: 600; color: #666;">Purchase Details:</p>
+        `;
+        
+        for (const [key, value] of Object.entries(errorData.details)) {
+            detailsHTML += `
+                <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e0e0e0;">
+                    <span style="color: #666; font-weight: 600;">${key}:</span>
+                    <span style="color: #333;">${value}</span>
+                </div>
+            `;
+        }
+        detailsHTML += `</div>`;
+    }
+    
+    detailsHTML += `
+        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+            <p style="margin: 0; font-size: 12px; color: #856404; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">What You Can Do</p>
+            <ul style="margin: 0; padding-left: 20px; color: #856404; font-size: 13px;">
+                <li>Check your account balance</li>
+                <li>Verify the phone number</li>
+                <li>Try the purchase again</li>
+                <li>Contact support if problem persists</li>
+            </ul>
+        </div>
+    `;
+    
+    errorContent.innerHTML = detailsHTML;
+    errorModal.style.display = 'flex';
+}
+
+function closeErrorModal() {
+    document.getElementById('errorModal').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
+
+            <div class="content">
+
+                <small>Orange Week</small>
+
+                <h3>
+                    5GB Internet
+                    for 7 Days
+                </h3>
+
+            </div>
+
+            <div class="price">
+                2500 Frs
+            </div>
+
+        </div>
+
+        <!-- MTN -->
+
+        <div class="bundle-card">
+
+            <div class="logo mtn">
+                M
+            </div>
+
+            <div class="content">
+
+                <small>MTN Boost</small>
+
+                <h3>
+                    Up to 2.5GB +
+                    Calls Bundle
+                </h3>
+
+            </div>
+
+            <div class="price">
+                1000 Frs
+            </div>
+
+        </div>
+
+        <div class="bundle-card">
+
+            <div class="logo mtn">
+                M
+            </div>
+
+            <div class="content">
+
+                <small>MTN Day</small>
+
+                <h3>
+                    1GB Internet
+                    Valid 24 Hours
+                </h3>
+
+            </div>
+
+            <div class="price">
+                1000 Frs
+            </div>
+
+        </div>
+
+        <div class="bundle-card">
+
+            <div class="logo mtn">
+                M
+            </div>
+
+            <div class="content">
+
+                <small>MTN Week</small>
+
+                <h3>
+                    4GB Internet
+                    Valid 7 Days
+                </h3>
+
+            </div>
+
+            <div class="price">
+                3000 Frs
+            </div>
+
+        </div>
+
+        <div class="bundle-card">
+
+            <div class="logo mtn">
+                M
+            </div>
+
+            <div class="content">
+
+                <small>MTN Monthly</small>
+
+                <h3>
+                    12GB Internet
+                    Valid 30 Days
+                </h3>
+
+            </div>
+
+            <div 

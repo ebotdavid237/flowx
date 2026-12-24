@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Error</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .error-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .error-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .error-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .error-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .error-body {
+            padding: 30px;
+        }
+
+        .error-code {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .error-code label {
+            font-size: 12px;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .error-code .code {
+            font-size: 16px;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .error-message {
+            margin-bottom: 20px;
+        }
+
+        .error-message h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .error-message p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .error-details {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 13px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .detail-row value {
+            color: #333;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .error-suggestions {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .error-suggestions h4 {
+            color: #856404;
+            font-size: 13px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .error-suggestions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .error-suggestions li {
+            color: #856404;
+            font-size: 13px;
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .error-suggestions li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-retry {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-retry:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-home {
+            flex: 1;
+            padding: 12px;
+            background: #f0f0f0;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-home:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .error-support {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .error-support a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .error-support a:hover {
+            text-decoration: underline;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .severity-high {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .severity-medium {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .severity-low {
+            color: #3498db;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .error-container {
+                margin: 10px;
+            }
+
+            .error-header {
+                padding: 20px;
+            }
+
+            .error-body {
+                padding: 20px;
+            }
+
+            .error-actions {
+                flex-direction: column;
+            }
+
+            .btn-retry,
+            .btn-home {
+                width: 100%;
+            }
+
+            .detail-row {
+                flex-direction: column;
+            }
+
+            .detail-row value {
+                text-align: left;
+                margin-top: 5px;
+            }
+        }
+    </style>
+    <script src="theme.js" defer></script>
+</head>
+<body>
+    <div class="error-container" id="errorContainer">
+        <div class="error-header">
+            <span class="error-icon">⚠️</span>
+            <h1 id="errorTitle">Transaction Failed</h1>
+            <p id="errorSeverity">An error occurred while processing your request</p>
+        </div>
+
+        <div class="error-body">
+            <div class="error-code">
+                <label>Error Reference</label>
+                <div class="code" id="errorReference">---</div>
+            </div>
+
+            <div class="error-message">
+                <h3>What Happened?</h3>
+                <p id="errorDescription">---</p>
+            </div>
+
+            <div id="errorDetailsSection" style="display: none;">
+                <div class="error-details" id="errorDetails"></div>
+            </div>
+
+            <div class="error-suggestions">
+                <h4>What You Can Do</h4>
+                <ul id="suggestionsList">
+                    <li>Check your account balance</li>
+                    <li>Verify recipient details</li>
+                    <li>Try again in a few moments</li>
+                </ul>
+            </div>
+
+            <div class="error-actions">
+                <button class="btn-retry" id="retryBtn" onclick="retryTransaction()">
+                    🔄 Retry Transaction
+                </button>
+                <a href="dashboard.php" class="btn-home">
+                    🏠 Go to Dashboard
+                </a>
+            </div>
+
+            <div class="error-support">
+                <p>Need help? <a href="support.html">Contact Support</a> with error reference above</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get error details from URL parameters or session storage
+        function loadErrorPage() {
+            const params = new URLSearchParams(window.location.search);
+            
+            const errorData = {
+                title: params.get('title') || 'Transaction Failed',
+                message: params.get('message') || 'An error occurred processing your request',
+                reference: params.get('reference') || 'ERR-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                severity: params.get('severity') || 'high',
+                code: params.get('code') || 'UNKNOWN_ERROR',
+                details: {},
+                suggestions: []
+            };
+
+            // Parse details if provided
+            if (params.get('details')) {
+                try {
+                    errorData.details = JSON.parse(decodeURIComponent(params.get('details')));
+                } catch (e) {
+                    console.log('Could not parse error details');
+                }
+            }
+
+            // Parse suggestions if provided
+            if (params.get('suggestions')) {
+                try {
+                    errorData.suggestions = JSON.parse(decodeURIComponent(params.get('suggestions')));
+                } catch (e) {
+                    console.log('Could not parse suggestions');
+                }
+            }
+
+            // Display error information
+            document.getElementById('errorTitle').textContent = errorData.title;
+            document.getElementById('errorReference').textContent = errorData.reference;
+            document.getElementById('errorDescription').textContent = errorData.message;
+            
+            // Set severity level styling
+            const severityEl = document.getElementById('errorSeverity');
+            severityEl.innerHTML = `<span class="severity-${errorData.severity}">Error Code: ${errorData.code}</span>`;
+
+            // Display transaction details
+            if (Object.keys(errorData.details).length > 0) {
+                let detailsHTML = '';
+                for (const [key, value] of Object.entries(errorData.details)) {
+                    detailsHTML += `
+                        <div class="detail-row">
+                            <label>${formatLabel(key)}</label>
+                            <value>${escapeHtml(String(value))}</value>
+                        </div>
+                    `;
+                }
+                document.getElementById('errorDetails').innerHTML = detailsHTML;
+                document.getElementById('errorDetailsSection').style.display = 'block';
+            }
+
+            // Display suggestions
+            if (errorData.suggestions.length > 0) {
+                let suggestionsHTML = '';
+                errorData.suggestions.forEach(suggestion => {
+                    suggestionsHTML += `<li>${escapeHtml(suggestion)}</li>`;
+                });
+                document.getElementById('suggestionsList').innerHTML = suggestionsHTML;
+            }
+
+            // Store error data for retry
+            sessionStorage.setItem('lastError', JSON.stringify(errorData));
+        }
+
+        function formatLabel(text) {
+            return text
+                .replace(/_/g, ' ')
+                .replace(/([A-Z])/g, ' $1')
+                .replace(/^./, str => str.toUpperCase())
+                .trim();
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function retryTransaction() {
+            const lastError = sessionStorage.getItem('lastError');
+            if (lastError) {
+                const errorData = JSON.parse(lastError);
+                // Redirect back to the transaction page
+                const referrer = sessionStorage.getItem('transactionPage') || 'dashboard.php';
+                window.location.href = referrer;
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Reference number copied!');
+            });
+        }
+
+        // Load error on page load
+        window.addEventListener('DOMContentLoaded', loadErrorPage);
+    </script>
+</body>
+</html>
